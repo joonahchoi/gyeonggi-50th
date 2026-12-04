@@ -383,6 +383,8 @@ body.playing #sky,body.playing #vig{visibility:hidden}
 .rows2 li{display:flex;align-items:center;gap:24px;padding:22px 6px;border-bottom:1.5px dotted rgba(232,200,130,.28)}
 .rows2 .r{flex:1;font-size:32px;font-weight:500;color:var(--mut);line-height:1.3}
 .rows2 b{font-size:62px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+.cards.flex3{display:flex;flex-wrap:wrap;justify-content:center}
+.cards.flex3 li{width:calc((100% - 56px) / 3)}
 /* 조작용 화면 */
 #black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:50}
 body.black #black{opacity:1;pointer-events:auto}
@@ -533,12 +535,11 @@ body.black #black{opacity:1;pointer-events:auto}
     <h2 class="t gold rv">경기도보건교사회 역대 회장</h2>
   </header>
   <div class="bd">
-    <ul class="cards lg" style="--c:3;--w:1560px">
+    <ul class="cards lg flex3" style="--w:1560px">
       <li><em>4대 회장</em><b>최순희</b></li>
       <li><em>6대 회장</em><b>김말수</b></li>
       <li><em>10대 회장</em><b>최정분</b></li>
       <li><em>11대 회장</em><b>조미연</b></li>
-      <li><em>17대 회장</em><b>박영남</b></li>
       <li><em>18~19대 회장</em><b>천아영</b></li>
     </ul>
   </div>
@@ -1274,9 +1275,8 @@ body.black #black{opacity:1;pointer-events:auto}
   <div class="cname rv" style="left:417px;top:471px"><em>10대 회장</em><b>최정분</b></div>
   <div class="cname rv" style="left:662px;top:358px"><em>4대 회장</em><b>최순희</b></div>
   <div class="cname rv hi" style="left:960px;top:320px"><em>제20~21대 회장</em><b>권은숙</b></div>
-  <div class="cname rv" style="left:1258px;top:358px"><em>6대 회장</em><b>김말수</b></div>
-  <div class="cname rv" style="left:1503px;top:471px"><em>17대 회장</em><b>박영남</b></div>
-  <div class="cname rv" style="left:1630px;top:634px"><em>18~19대 회장</em><b>천아영</b></div>
+  <div class="cname rv" style="left:1300px;top:371px"><em>6대 회장</em><b>김말수</b></div>
+  <div class="cname rv" style="left:1581px;top:545px"><em>18~19대 회장</em><b>천아영</b></div>
 </section>
 
 <!-- 32-1. 역대 회장님 감사 선물 전달 -->
