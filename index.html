@@ -1077,6 +1077,8 @@ body.black #black{opacity:1;pointer-events:auto}
 
 <!-- 32. 케이크 커팅 -->
 <section class="slide cake2" data-title="50주년 기념 케이크 커팅">
+  <audio data-src="bgm/cake-cutting.mp3" preload="auto"></audio>
+  <button class="spkbtn" type="button" aria-label="케이크 커팅 팡파레 재생"><svg viewBox="0 0 24 24"><path class="b" d="M3.5 9.2h3.8L12.5 5v14l-5.2-4.2H3.5z"/><path class="w w1" d="M15.6 9.4a3.6 3.6 0 0 1 0 5.2"/><path class="w w2" d="M18.3 6.7a7.4 7.4 0 0 1 0 10.6"/></svg></button>
   <h2 class="t gold rv">케이크 커팅</h2>
   <svg class="cakesvg rv" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -1433,6 +1435,8 @@ body.black #black{opacity:1;pointer-events:auto}
     <dt>숫자 + Enter</dt><dd>그 번호 슬라이드로 이동 (예: 1 7 Enter)</dd>
     <dt>B 또는 .</dt><dd>화면 잠깐 검게</dd>
     <dt>Home / End</dt><dd>처음 / 마지막</dd>
+    <dt>배경음악</dt><dd>대기 화면·사전 안내, 외빈 및 내빈 소개(회장 소개~임원진), 감사패 전달, 자랑스러운 보건교사상, 마지막 안내·마무리 구간에서 자동으로 반복 재생 · 구간을 벗어나면 서서히 꺼짐 · G = 배경음악 끄기/켜기</dd>
+    <dt>케이크 커팅 화면</dt><dd>오른쪽 아래 스피커 버튼(또는 Enter) = 팡파레 재생</dd>
     <dt>국민의례 화면</dt><dd>오른쪽 아래 스피커 버튼(또는 Enter)을 누르면 korea.mp3 재생 · 한 번 더 누르면 일시정지 · 다음 화면으로 넘기면 소리가 서서히 줄며 멈춤</dd>
     <dt>영상 슬라이드</dt><dd>다음 버튼 = 재생 시작 · Enter 또는 클릭 = 일시정지/다시 재생<br>재생 중 다음 버튼은 두 번 눌러야 넘어감 (실수 방지)<br>재생 중 이전 버튼 두 번 = 영상 멈추고 제목 화면으로</dd>
   </dl>
@@ -1678,6 +1682,47 @@ body.black #black{opacity:1;pointer-events:auto}
     au.addEventListener('ended',()=>{reset();au.dataset.cur='';});
     sl._mrStop=()=>{if(!au.paused){let v=1;const t=setInterval(()=>{v-=.08;if(v<=0){clearInterval(t);au.pause();au.volume=1;}else au.volume=v;},50);}reset();au.dataset.cur='';};
   });
+  // 배경음악: 구간 안에서는 끊기지 않고 반복, 구간을 벗어나면 서서히 꺼짐
+  const BGM_ZONES=[
+    {from:'대기 화면 (표지)', to:'사전 안내', list:['bgm/start-album.mp3']},
+    {from:'외빈 및 내빈 소개', to:'제21대 경기도보건교사회 임원진', list:['bgm/introduce.mp3']},
+    {from:'감사패 · 前 교육행정위원장 이애형 (사진·기사)', to:'감사패 문구 · 전은경', list:['bgm/thank-you.mp3']},
+    {from:'제4회 자랑스러운 보건교사상', to:'상패 · 천아영 · 이재숙 · 안현숙 · 배세진', list:['bgm/proud.mp3']},
+    {from:'점심 · 경품 · 대의원총회 안내', to:'마무리 (감사합니다)', list:['bgm/ending.mp3','bgm/rest-time.mp3']}
+  ];
+  const BGM_VOL=.5;
+  const titleList=slides.map(x=>x.dataset.title);
+  BGM_ZONES.forEach(z=>{z.a=titleList.indexOf(z.from);z.b=titleList.indexOf(z.to);});
+  const zoneAt=i=>BGM_ZONES.find(z=>z.a>=0&&z.b>=0&&i>=z.a&&i<=z.b)||null;
+  let bgmZone=null,bgmAud=null,bgmIdx=0,bgmOff=false,bgmPending=false;
+  function fadeAud(a,to,ms,done){
+    clearInterval(a._ft);const from=a.volume,steps=Math.max(1,Math.round(ms/40));let k=0;
+    a._ft=setInterval(()=>{k++;a.volume=Math.max(0,Math.min(1,from+(to-from)*k/steps));if(k>=steps){clearInterval(a._ft);done&&done();}},40);
+  }
+  function bgmPlay(z){
+    if(!z||bgmOff)return;
+    const a=new Audio(z.list[bgmIdx]);a.preload='auto';a.volume=0;a.loop=z.list.length===1;bgmAud=a;
+    a.addEventListener('ended',()=>{if(bgmAud!==a)return;bgmIdx=(bgmIdx+1)%z.list.length;bgmPlay(z);});
+    a.addEventListener('error',()=>{if(bgmAud===a)toast('배경음악 파일을 찾지 못했어요 · '+z.list[bgmIdx],3500);});
+    const p=a.play();
+    if(p&&p.then)p.then(()=>fadeAud(a,BGM_VOL,1500)).catch(()=>{if(bgmAud===a)bgmPending=true;});
+  }
+  function bgmStop(){const a=bgmAud;bgmAud=null;bgmPending=false;if(a)fadeAud(a,0,1000,()=>{a.pause();a.src='';});}
+  function bgmGo(i){
+    const z=zoneAt(i);
+    if(z===bgmZone){bgmResume();return;}
+    bgmStop();bgmZone=z;bgmIdx=0;
+    if(z)bgmPlay(z);
+  }
+  function bgmResume(){
+    if(!bgmPending||!bgmAud)return;bgmPending=false;const a=bgmAud;
+    const p=a.play();if(p&&p.then)p.then(()=>fadeAud(a,BGM_VOL,1500)).catch(()=>{if(bgmAud===a)bgmPending=true;});
+  }
+  function bgmToggle(){
+    bgmOff=!bgmOff;
+    if(bgmOff){bgmStop();toast('배경음악 끔 · G를 누르면 다시 켜져요',2500);}
+    else{bgmIdx=0;if(bgmZone)bgmPlay(bgmZone);toast('배경음악 켬',1500);}
+  }
   function started(s){return s.classList.contains('playing');}
   function play(s){
     const v=vidOf(s);if(!v)return;
@@ -1703,7 +1748,7 @@ body.black #black{opacity:1;pointer-events:auto}
     n=Math.max(0,Math.min(slides.length-1,n));
     if(n===cur)return;
     if(cur>=0){stopVid(slides[cur]);audioOut(slides[cur]);if(slides[cur]._mrStop)slides[cur]._mrStop();slides[cur].classList.remove('on');}
-    cur=n;slides[cur].classList.add('on');
+    cur=n;slides[cur].classList.add('on');bgmGo(cur);
     armed=null;toastEl.classList.remove('show');
     history.replaceState(null,'','#'+(cur+1));
     [...ol.children].forEach((li,i)=>li.classList.toggle('cur',i===cur));
@@ -1739,7 +1784,7 @@ body.black #black{opacity:1;pointer-events:auto}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake();});
 
   addEventListener('keydown',e=>{
-    keepAwake();
+    keepAwake();bgmResume();
     const k=e.key;
     if(menu.classList.contains('show')||help.classList.contains('show')){
       if(k==='Escape'||k==='m'||k==='M'||k==='h'||k==='H'||k==='?'){closePanels();e.preventDefault();}
@@ -1759,10 +1804,11 @@ body.black #black{opacity:1;pointer-events:auto}
       case 'b':case 'B':case '.':e.preventDefault();document.body.classList.toggle('black');break;
       case 'm':case 'M':case 'Tab':e.preventDefault();menu.classList.add('show');break;
       case 'h':case 'H':case '?':e.preventDefault();help.classList.add('show');break;
+      case 'g':case 'G':e.preventDefault();bgmToggle();break;
     }
   });
   document.addEventListener('click',e=>{
-    keepAwake();
+    keepAwake();bgmResume();
     if(e.target.closest('#menu,#help'))return;
     if(document.body.classList.contains('black')){document.body.classList.remove('black');return;}
     const s=slides[cur];
