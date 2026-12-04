@@ -385,6 +385,11 @@ body.playing #sky,body.playing #vig{visibility:hidden}
 .rows2 b{font-size:62px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
 .cards.flex3{display:flex;flex-wrap:wrap;justify-content:center}
 .cards.flex3 li{width:calc((100% - 56px) / 3)}
+.mrbar{position:absolute;left:50%;bottom:96px;white-space:nowrap;translate:-50% 0;display:flex;gap:14px;z-index:5}
+.mrbtn{font-family:inherit;font-size:20px;font-weight:700;color:#f6e7c3;background:rgba(10,16,50,.55);border:1.5px solid rgba(239,205,133,.5);border-radius:30px;padding:9px 18px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.mrbtn:hover{border-color:rgba(239,205,133,.9)}
+.mrbtn i{font-style:normal;font-size:14px;width:14px;text-align:center}
+.mrbtn.on{background:rgba(239,205,133,.25);border-color:#efcd85;color:#fff}
 /* 조작용 화면 */
 #black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:50}
 body.black #black{opacity:1;pointer-events:auto}
@@ -1383,6 +1388,8 @@ body.black #black{opacity:1;pointer-events:auto}
     <li><span class="r">바리톤</span><b>최은석</b></li>
     <li><span class="r">소프라노</span><b>박현진</b></li>
   </ul>
+  <div class="mrbar"><button class="mrbtn" type="button" data-src="mr1.mp3"><i>▶</i>1. O sole mio</button><button class="mrbtn" type="button" data-src="mr2.mp3"><i>▶</i>2. 꽃밭에서</button><button class="mrbtn" type="button" data-src="mr3.mp3"><i>▶</i>3. My Way</button><button class="mrbtn" type="button" data-src="mr4.mp3"><i>▶</i>4. 사람이 꽃보다</button><button class="mrbtn" type="button" data-src="mr5.mp3"><i>▶</i>앵콜 Feliz Navidad</button></div>
+  <audio class="mraud" preload="auto"></audio>
 </section>
 
 <!-- 34. 마무리 안내 -->
@@ -1626,7 +1633,7 @@ body.black #black{opacity:1;pointer-events:auto}
     });
   });
   // 음원 (국민의례)
-  const audOf=s=>s&&s.querySelector('audio');
+  const audOf=s=>s&&s.querySelector('audio:not(.mraud)');
   let fadeT=0;
   slides.forEach(s=>{const a=audOf(s);if(!a)return;a.src=a.dataset.src;
     a.addEventListener('error',()=>toast('음원 파일을 찾지 못했어요 · '+a.dataset.src,4000));
@@ -1656,6 +1663,21 @@ body.black #black{opacity:1;pointer-events:auto}
     if(a.paused){if(a.ended)a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}
     else{a.pause();}
   }
+  // 축하 공연 MR
+  document.querySelectorAll('.mrbar').forEach(bar=>{
+    const sl=bar.closest('.slide'), au=sl.querySelector('.mraud');
+    const reset=()=>bar.querySelectorAll('.mrbtn').forEach(b=>{b.classList.remove('on');b.querySelector('i').textContent='▶';});
+    bar.querySelectorAll('.mrbtn').forEach(b=>b.addEventListener('click',e=>{
+      e.stopPropagation();
+      const same=au.dataset.cur===b.dataset.src;
+      if(same&&!au.paused){au.pause();reset();return;}
+      if(!same){au.src=b.dataset.src;au.dataset.cur=b.dataset.src;}
+      au.volume=1;au.play().catch(()=>toast('MR 파일을 찾지 못했어요 · '+b.dataset.src,3500));
+      reset();b.classList.add('on');b.querySelector('i').textContent='❚❚';
+    }));
+    au.addEventListener('ended',()=>{reset();au.dataset.cur='';});
+    sl._mrStop=()=>{if(!au.paused){let v=1;const t=setInterval(()=>{v-=.08;if(v<=0){clearInterval(t);au.pause();au.volume=1;}else au.volume=v;},50);}reset();au.dataset.cur='';};
+  });
   function started(s){return s.classList.contains('playing');}
   function play(s){
     const v=vidOf(s);if(!v)return;
@@ -1680,7 +1702,7 @@ body.black #black{opacity:1;pointer-events:auto}
   function go(n){
     n=Math.max(0,Math.min(slides.length-1,n));
     if(n===cur)return;
-    if(cur>=0){stopVid(slides[cur]);audioOut(slides[cur]);slides[cur].classList.remove('on');}
+    if(cur>=0){stopVid(slides[cur]);audioOut(slides[cur]);if(slides[cur]._mrStop)slides[cur]._mrStop();slides[cur].classList.remove('on');}
     cur=n;slides[cur].classList.add('on');
     armed=null;toastEl.classList.remove('show');
     history.replaceState(null,'','#'+(cur+1));
