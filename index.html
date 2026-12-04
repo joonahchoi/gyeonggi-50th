@@ -390,6 +390,10 @@ body.playing #sky,body.playing #vig{visibility:hidden}
 .mrbtn:hover{border-color:rgba(239,205,133,.9)}
 .mrbtn i{font-style:normal;font-size:14px;width:14px;text-align:center}
 .mrbtn.on{background:rgba(239,205,133,.25);border-color:#efcd85;color:#fff}
+#bgmnote{position:fixed;right:18px;top:14px;font-size:20px;color:#efcd85;opacity:0;transition:opacity .6s;z-index:40;pointer-events:none}
+body.bgmon #bgmnote{opacity:.55;animation:notepulse 2.4s ease-in-out infinite}
+@keyframes notepulse{0%,100%{opacity:.35}50%{opacity:.7}}
+body.playing #bgmnote{display:none}
 /* 조작용 화면 */
 #black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:50}
 body.black #black{opacity:1;pointer-events:auto}
@@ -1390,7 +1394,7 @@ body.black #black{opacity:1;pointer-events:auto}
     <li><span class="r">바리톤</span><b>최은석</b></li>
     <li><span class="r">소프라노</span><b>박현진</b></li>
   </ul>
-  <div class="mrbar"><button class="mrbtn" type="button" data-src="mr1.mp3"><i>▶</i>1. O sole mio</button><button class="mrbtn" type="button" data-src="mr2.mp3"><i>▶</i>2. 꽃밭에서</button><button class="mrbtn" type="button" data-src="mr3.mp3"><i>▶</i>3. My Way</button><button class="mrbtn" type="button" data-src="mr4.mp3"><i>▶</i>4. 사람이 꽃보다</button><button class="mrbtn" type="button" data-src="mr5.mp3"><i>▶</i>앵콜 Feliz Navidad</button></div>
+  <div class="mrbar"><button class="mrbtn" type="button" data-src="mr/mr1.mp3"><i>▶</i>1. O sole mio</button><button class="mrbtn" type="button" data-src="mr/mr2.mp3"><i>▶</i>2. 꽃밭에서</button><button class="mrbtn" type="button" data-src="mr/mr3.mp3"><i>▶</i>3. My Way</button><button class="mrbtn" type="button" data-src="mr/mr4.mp3"><i>▶</i>4. 사람이 꽃보다</button><button class="mrbtn" type="button" data-src="mr/mr5.mp3"><i>▶</i>앵콜 Feliz Navidad</button></div>
   <audio class="mraud" preload="auto"></audio>
 </section>
 
@@ -1424,6 +1428,7 @@ body.black #black{opacity:1;pointer-events:auto}
 
 <div id="black"></div>
 <div id="toast"></div>
+<div id="bgmnote">♪</div>
 <nav id="menu"><h2>슬라이드 목록 · 누르면 이동 (M 또는 Esc로 닫기)</h2><ol></ol></nav>
 <div id="help">
   <h2>조작법 (H 또는 Esc로 닫기)</h2>
@@ -1435,7 +1440,7 @@ body.black #black{opacity:1;pointer-events:auto}
     <dt>숫자 + Enter</dt><dd>그 번호 슬라이드로 이동 (예: 1 7 Enter)</dd>
     <dt>B 또는 .</dt><dd>화면 잠깐 검게</dd>
     <dt>Home / End</dt><dd>처음 / 마지막</dd>
-    <dt>배경음악</dt><dd>대기 화면·사전 안내, 외빈 및 내빈 소개(회장 소개~임원진), 감사패 전달, 자랑스러운 보건교사상, 마지막 안내·마무리 구간에서 자동으로 반복 재생 · 구간을 벗어나면 서서히 꺼짐 · G = 배경음악 끄기/켜기</dd>
+    <dt>배경음악</dt><dd>대기 화면·사전 안내, 외빈 및 내빈 소개(회장 소개~임원진), 감사패 전달, 자랑스러운 보건교사상, 점심 안내, 마무리 화면에서 자동으로 반복 재생 · 재생 중에는 오른쪽 위에 작은 ♪ 표시 · 구간을 벗어나면 서서히 꺼짐 · G = 배경음악 끄기/켜기</dd>
     <dt>케이크 커팅 화면</dt><dd>오른쪽 아래 스피커 버튼(또는 Enter) = 팡파레 재생</dd>
     <dt>국민의례 화면</dt><dd>오른쪽 아래 스피커 버튼(또는 Enter)을 누르면 korea.mp3 재생 · 한 번 더 누르면 일시정지 · 다음 화면으로 넘기면 소리가 서서히 줄며 멈춤</dd>
     <dt>영상 슬라이드</dt><dd>다음 버튼 = 재생 시작 · Enter 또는 클릭 = 일시정지/다시 재생<br>재생 중 다음 버튼은 두 번 눌러야 넘어감 (실수 방지)<br>재생 중 이전 버튼 두 번 = 영상 멈추고 제목 화면으로</dd>
@@ -1686,9 +1691,10 @@ body.black #black{opacity:1;pointer-events:auto}
   const BGM_ZONES=[
     {from:'대기 화면 (표지)', to:'사전 안내', list:['bgm/start-album.mp3']},
     {from:'외빈 및 내빈 소개', to:'제21대 경기도보건교사회 임원진', list:['bgm/introduce.mp3']},
-    {from:'감사패 · 前 교육행정위원장 이애형 (사진·기사)', to:'감사패 문구 · 전은경', list:['bgm/thank-you.mp3']},
-    {from:'제4회 자랑스러운 보건교사상', to:'상패 · 천아영 · 이재숙 · 안현숙 · 배세진', list:['bgm/proud.mp3']},
-    {from:'점심 · 경품 · 대의원총회 안내', to:'마무리 (감사합니다)', list:['bgm/ending.mp3','bgm/rest-time.mp3']}
+    {from:'감사패 · 前 교육행정위원장 이애형 (사진·기사)', to:'감사패 문구 · 전은경', list:['bgm/thank-you.mp3'], skip:1},
+    {from:'제4회 자랑스러운 보건교사상', to:'상패 · 천아영 · 이재숙 · 안현숙 · 배세진', list:['bgm/proud.mp3'], skip:2.7},
+    {from:'점심 · 경품 · 대의원총회 안내', to:'점심 · 경품 · 대의원총회 안내', list:['bgm/rest-time.mp3']},
+    {from:'마무리 (감사합니다)', to:'마무리 (감사합니다)', list:['bgm/ending.mp3']}
   ];
   const BGM_VOL=.5;
   const titleList=slides.map(x=>x.dataset.title);
@@ -1701,13 +1707,16 @@ body.black #black{opacity:1;pointer-events:auto}
   }
   function bgmPlay(z){
     if(!z||bgmOff)return;
-    const a=new Audio(z.list[bgmIdx]);a.preload='auto';a.volume=0;a.loop=z.list.length===1;bgmAud=a;
+    const a=new Audio(z.list[bgmIdx]);a.preload='auto';a.volume=BGM_VOL*.35;a.loop=z.list.length===1;bgmAud=a;
+    if(z.skip&&bgmIdx===0){const sk=()=>{try{if(a.currentTime<z.skip)a.currentTime=z.skip;}catch(e){}};if(a.readyState>=1)sk();else a.addEventListener('loadedmetadata',sk,{once:true});}
     a.addEventListener('ended',()=>{if(bgmAud!==a)return;bgmIdx=(bgmIdx+1)%z.list.length;bgmPlay(z);});
     a.addEventListener('error',()=>{if(bgmAud===a)toast('배경음악 파일을 찾지 못했어요 · '+z.list[bgmIdx],3500);});
     const p=a.play();
-    if(p&&p.then)p.then(()=>fadeAud(a,BGM_VOL,1500)).catch(()=>{if(bgmAud===a)bgmPending=true;});
+    if(p&&p.then)p.then(()=>{bgmMark(true);fadeAud(a,BGM_VOL,700);}).catch(()=>{if(bgmAud===a){bgmPending=true;toast('키를 한 번 누르면 배경음악이 나와요',3000);}});
   }
-  function bgmStop(){const a=bgmAud;bgmAud=null;bgmPending=false;if(a)fadeAud(a,0,1000,()=>{a.pause();a.src='';});}
+  function bgmStop(){const a=bgmAud;bgmAud=null;bgmPending=false;bgmMark(false);if(a)fadeAud(a,0,1000,()=>{a.pause();a.removeAttribute('src');a.load();});}
+  function bgmMark(on){document.body.classList.toggle('bgmon',!!on);}
+  window.__bgm=()=>({zone:bgmZone&&bgmZone.list,src:bgmAud&&bgmAud.src,paused:bgmAud?bgmAud.paused:null,t:bgmAud&&+bgmAud.currentTime.toFixed(1),vol:bgmAud&&+bgmAud.volume.toFixed(2),pending:bgmPending,off:bgmOff});
   function bgmGo(i){
     const z=zoneAt(i);
     if(z===bgmZone){bgmResume();return;}
@@ -1716,7 +1725,7 @@ body.black #black{opacity:1;pointer-events:auto}
   }
   function bgmResume(){
     if(!bgmPending||!bgmAud)return;bgmPending=false;const a=bgmAud;
-    const p=a.play();if(p&&p.then)p.then(()=>fadeAud(a,BGM_VOL,1500)).catch(()=>{if(bgmAud===a)bgmPending=true;});
+    const p=a.play();if(p&&p.then)p.then(()=>{bgmMark(true);fadeAud(a,BGM_VOL,700);}).catch(()=>{if(bgmAud===a)bgmPending=true;});
   }
   function bgmToggle(){
     bgmOff=!bgmOff;
