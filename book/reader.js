@@ -22,6 +22,7 @@ const L = s => dbl && s > 0 ? 2 * s - 1 : null, Rt = s => dbl ? (2 * s < N ? 2 *
 const shown = s => [L(s), Rt(s)].filter(i => i != null);
 const idx = {}; P.forEach((p, i) => { idx[p.id] = i; if (p.p) idx['#' + p.p] = i; });
 const gapAt = P.findIndex(p => p.gap);
+mem.marks = mem.marks.filter(m => m && idx[m.id] != null);
 function label(s) {
   const a = shown(s).map(i => P[i]).filter(p => p.p);
   return a.length ? (a.length > 1 ? a[0].p + '–' + a[1].p : '' + a[0].p) : P[shown(s)[0]].label;
@@ -29,6 +30,7 @@ function label(s) {
 const unit = s => /\d$/.test(label(s)) ? label(s) + '쪽' : label(s);
 
 // ── 그림 ──────────────────────────────────────────────
+const file = (dir, i) => dir + P[i].id + '.webp?v=' + B.v;   // 새로 만들 때마다 v를 바꿔 옛 그림이 남지 않게
 const full = new Map(), small = new Map(), tex = new Map();
 function pic(map, dir, i) {
   if (i == null || i < 0 || i >= N) return null;
@@ -36,7 +38,7 @@ function pic(map, dir, i) {
   if (!e) {
     const im = new Image(); e = { im, ok: false }; map.set(i, e);
     im.decoding = 'sync'; im.draggable = false; im.alt = P[i].p ? P[i].p + '쪽' : P[i].label;
-    im.onload = () => { e.ok = true; }; im.src = dir + P[i].id + '.webp';
+    im.onload = () => { e.ok = true; }; im.src = file(dir, i);
   }
   return e;
 }
@@ -55,7 +57,7 @@ function paint(i) {                       // 넘어가는 책장에 입힐 그�
   const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
   if (dbl && i > 0 && i < N - 1) {
     const even = i % 2 === 0, s = g.createLinearGradient(even ? 0 : c.width, 0, even ? c.width : 0, 0);
-    s.addColorStop(0, 'rgba(0,38,46,.24)'); s.addColorStop(.035, 'rgba(0,38,46,.08)'); s.addColorStop(.1, 'rgba(0,38,46,0)');
+    s.addColorStop(0, 'rgba(52,40,34,.185)'); s.addColorStop(.035, 'rgba(52,40,34,.07)'); s.addColorStop(.1, 'rgba(52,40,34,0)');
     g.fillStyle = s; g.fillRect(0, 0, c.width, c.height);
   }
   if (tex.size > 18) tex.delete(tex.keys().next().value);
@@ -69,7 +71,7 @@ function fill(slot, i) {
   slot.style.visibility = i == null ? 'hidden' : 'visible';
   slot.classList.toggle('in', i > 0 && i < N - 1); slot.classList.toggle('cov', i != null && (i < 2 || i > N - 3));
   if (i == null) { slot.replaceChildren(); return; }
-  slot.style.backgroundImage = `url(thumbs/${P[i].id}.webp)`;
+  slot.style.backgroundImage = `url(${file('thumbs/', i)})`;
   const o = el('div', 'over'); slot.replaceChildren(big(i).im, o); over(slot);
 }
 function over(slot) {                      // 차례 쪽 바로가기 + 검색 표시
@@ -108,9 +110,9 @@ function sheet(lf, side) {
     if ((X1 + X2 >= 0) === (side > 0) && w > .04) {
       const front = X2 >= X1, im = front ? f : b, h = H * ps, X = Math.min(X1, X2), wd = w;
       if (im) cx.drawImage(im, (front ? i : M - 1 - i) / M * im.width, 0, im.width / M, im.height, X, -h / 2, wd, h);
-      else { cx.fillStyle = '#eef1ef'; cx.fillRect(X, -h / 2, wd, h); }
+      else { cx.fillStyle = '#f7f4f2'; cx.fillRect(X, -h / 2, wd, h); }
       const lit = front ? .34 * Math.sin(a) + .94 * Math.cos(a) : -.34 * Math.sin(a) - .94 * Math.cos(a), d = .94 - lit;
-      if (d > .004) { cx.fillStyle = `rgba(4,34,40,${Math.min(.5, d * .42).toFixed(3)})`; cx.fillRect(X, -h / 2, wd, h); }
+      if (d > .004) { cx.fillStyle = `rgba(48,36,30,${Math.min(.5, d * .42).toFixed(3)})`; cx.fillRect(X, -h / 2, wd, h); }
       else if (d < -.004) { cx.fillStyle = `rgba(255,255,255,${Math.min(.3, -d * 2.4).toFixed(3)})`; cx.fillRect(X, -h / 2, wd, h); }
     }
     x = nx; z = nz;
@@ -125,7 +127,7 @@ function draw() {
     const X = Math.cos(Math.PI * lf.t) * W, right = lf.t < .5, to = right ? Math.min(W, X + W * .28) : Math.max(-W, X - W * .28);
     if (!right && (!dbl || (lf.f === 0))) continue;
     const g = cx.createLinearGradient(0, 0, to, 0), a = .3 * e / Math.sqrt(A.leaves.length);
-    g.addColorStop(0, `rgba(0,28,34,${a})`); g.addColorStop(.7, `rgba(0,28,34,${a * .7})`); g.addColorStop(1, 'rgba(0,28,34,0)');
+    g.addColorStop(0, `rgba(52,38,30,${a})`); g.addColorStop(.7, `rgba(52,38,30,${a * .7})`); g.addColorStop(1, 'rgba(52,38,30,0)');
     cx.fillStyle = g; cx.fillRect(Math.min(0, to), -H / 2, Math.abs(to), H);
   }
   const v = A.leaves;
@@ -366,7 +368,7 @@ function row(a, key) {
 }
 
 // ── 책갈피 ─────────────────────────────────────────────
-const pair = s => { const d = el('span', 'pair'); for (const i of shown(s)) { const m = el('img'); m.loading = 'lazy'; m.alt = ''; m.src = 'thumbs/' + P[i].id + '.webp'; d.append(m); } return d; };
+const pair = s => { const d = el('span', 'pair'); for (const i of shown(s)) { const m = el('img'); m.loading = 'lazy'; m.alt = ''; m.src = file('thumbs/', i); d.append(m); } return d; };
 const here = s => mem.marks.filter(m => shown(s).some(i => P[i].id === m.id));
 function marked() {
   const s = stepOf(cur), on = here(s).length > 0, b = $('#mark');
@@ -405,13 +407,13 @@ function gridNow() { const s = stepOf(cur); [...$('#grid').children].forEach((b,
 let T = null, word = '';
 const tight = s => s.replace(/\s+/g, '').toLowerCase();
 function text() {                          // 처음 검색할 때만 글자 자료를 읽는다
-  return text.p ||= new Promise((ok, no) => { const s = el('script'); s.src = 'text.js'; s.onload = ok; s.onerror = () => { text.p = null; no(); }; document.head.append(s); }).then(() => {
+  return text.p ||= new Promise((ok, no) => { const s = el('script'); s.src = 'text.js?v=' + B.v; s.onload = ok; s.onerror = () => { text.p = null; no(); }; document.head.append(s); }).then(() => {
     T = {}; for (const [id, ws] of Object.entries(window.BOOK_TEXT)) { let str = ''; const at = []; ws.forEach((w, i) => { const c = tight(w[0]); for (let k = 0; k < c.length; k++) at.push([i, k, c.length]); str += c; }); T[id] = { ws, str, at }; }
   });
 }
 function spots(id) { const t = T?.[id], r = []; if (!t || word.length < 2) return r; for (let i = t.str.indexOf(word); i >= 0; i = t.str.indexOf(word, i + word.length)) r.push(i); return r; }
 function rects(id) {
-  const out = []; for (const i of spots(id)) { let c = null; for (let k = i; k < i + word.length; k++) { const [w, n, len] = T[id].at[k], [, x, y, ww, h] = T[id].ws[w], u = ww / len; if (c && c.w === w) c.r[2] += u; else out.push((c = { w, r: [x + n * u, y, u, h] }).r); } }
+  const out = []; for (const i of spots(id)) { let c = null; for (let k = i; k < i + word.length; k++) { const [w, n, len] = T[id].at[k], [x, y, ww, h] = T[id].ws[w].slice(1).map(v => v / 1000), u = ww / len; if (c && c.w === w) c.r[2] += u; else out.push((c = { w, r: [x + n * u, y, u, h] }).r); } }
   return out;
 }
 async function search() {
@@ -421,13 +423,13 @@ async function search() {
   if (tight($('#q').value) !== w) return;
   word = w; box.replaceChildren(); let n = 0;
   P.forEach((p, i) => { for (const at of spots(p.id)) {
-    if (++n > 150) continue; const t = T[p.id], a = t.at[at][0], z = t.at[at + w.length - 1][0], g = el('button', 'hit'), s = el('span'); let run = '', on = false, c = at; for (let q = a, k = t.at[at][1]; q === a && k > 0; k--) c--;
+    if (++n > 300) continue; const t = T[p.id], a = t.at[at][0], z = t.at[at + w.length - 1][0], g = el('button', 'hit'), s = el('span'); let run = '', on = false, c = at; for (let q = a, k = t.at[at][1]; q === a && k > 0; k--) c--;
     for (let q = a - 1; q >= Math.max(0, a - 6); q--) c -= tight(t.ws[q][0]).length;
     const push = () => { if (run) s.append(on ? el('mark', '', run) : run); run = ''; };
     for (let q = Math.max(0, a - 6); q <= Math.min(t.ws.length - 1, z + 9); q++) for (const ch of t.ws[q][0]) { const inn = /\s/.test(ch) ? on && c < at + w.length : c >= at && c < at + w.length; if (inn !== on) { push(); on = inn; } run += ch; if (!/\s/.test(ch)) c++; }
     push(); g.append(el('strong', '', p.p + '쪽'), s); g.onclick = () => { turn(stepOf(i)); leave(); }; box.append(g);
   } });
-  say.textContent = n ? `${n}곳에서 찾았습니다.${n > 150 ? ' 앞의 150곳만 보여 줍니다.' : ''}` : `‘${raw.trim()}’이(가) 나오는 곳이 없습니다.`;
+  say.textContent = n ? `${n}곳에서 찾았습니다.${n > 300 ? ' 앞의 300곳만 보여 줍니다.' : ''}` : `‘${raw.trim()}’이(가) 나오는 곳이 없습니다.`;
   over(slotL); over(slotR);
 }
 $('#q').addEventListener('input', () => { clearTimeout(search.t); search.t = setTimeout(search, 180); });
